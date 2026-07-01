@@ -18,9 +18,6 @@ fluids:
   energy_kj_100ml: 280.0
   editable: no
   verify: yes
-  notes: Na set to 9 mmol/L to match existing sodium tool; other values are reference
-    and need local verification. Lipid column tracks IV lipid only (enteral fat not
-    counted)
 - id: ebm_hmf_half
   label: EBM + 1/2 fortifier
   category: enteral
@@ -35,7 +32,6 @@ fluids:
   energy_kj_100ml: 308.0
   editable: no
   verify: yes
-  notes: ''
 - id: ebm_hmf
   label: EBM + fortifier
   category: enteral
@@ -47,10 +43,9 @@ fluids:
   protein_g_100ml: 2.7
   glucose_g_100ml: 8.5
   lipid_g_100ml: 4.2
-  energy_kj_100ml: 335.0
+  energy_kj_100ml: 345.0
   editable: no
   verify: yes
-  notes: Fortified EBM - depends on which HMF and dose; placeholder values, VERIFY
 - id: pdm
   label: PDM
   category: enteral
@@ -65,7 +60,6 @@ fluids:
   energy_kj_100ml: 289.0
   editable: no
   verify: yes
-  notes: ''
 - id: pdm_125hmf
   label: PDM + 125% fortifier
   category: enteral
@@ -80,7 +74,6 @@ fluids:
   energy_kj_100ml: 377.0
   editable: no
   verify: yes
-  notes: ''
 - id: ptf
   label: Preterm formula
   category: enteral
@@ -95,7 +88,6 @@ fluids:
   energy_kj_100ml: 335.0
   editable: no
   verify: yes
-  notes: Single preterm formula - confirm which product and per-100mL composition
 - id: term_formula
   label: Term formula
   category: enteral
@@ -110,7 +102,6 @@ fluids:
   energy_kj_100ml: 280.0
   editable: no
   verify: yes
-  notes: Single term formula - confirm which product and per-100mL composition
 - id: ivn_std
   label: IVN
   category: ivn
@@ -122,11 +113,9 @@ fluids:
   protein_g_100ml: 4.0
   glucose_g_100ml: 10.0
   lipid_g_100ml: 0.0
-  energy_kj_100ml: 0.0
+  energy_kj_100ml: 227.0
   editable: yes
   verify: yes
-  notes: Editable bag. Na 54 mmol/L & protein 4% (40 g/L) match existing sodium tool;
-    K/Cl/Ca/glucose are placeholders, VERIFY
 - id: lipid17
   label: Lipid 17%
   category: lipid
@@ -138,10 +127,9 @@ fluids:
   protein_g_100ml: 0.0
   glucose_g_100ml: 0.0
   lipid_g_100ml: 17.0
-  energy_kj_100ml: 711.0
+  energy_kj_100ml: 710.0
   editable: no
   verify: yes
-  notes: Treated as 17% (0.17 g/mL) to match existing Women's tool
 - id: glu5
   label: 5% glucose
   category: dextrose
@@ -156,7 +144,6 @@ fluids:
   energy_kj_100ml: 71.0
   editable: no
   verify: no
-  notes: Definitional
 - id: glu10
   label: 10% glucose
   category: dextrose
@@ -171,7 +158,6 @@ fluids:
   energy_kj_100ml: 142.0
   editable: no
   verify: no
-  notes: Definitional
 - id: glu12.5
   label: 12.5% glucose
   category: dextrose
@@ -186,7 +172,6 @@ fluids:
   energy_kj_100ml: 178.0
   editable: no
   verify: no
-  notes: ''
 - id: glu15
   label: 15% glucose
   category: dextrose
@@ -201,7 +186,6 @@ fluids:
   energy_kj_100ml: 213.0
   editable: no
   verify: no
-  notes: Definitional
 - id: glu20
   label: 20% glucose
   category: dextrose
@@ -216,7 +200,6 @@ fluids:
   energy_kj_100ml: 284.0
   editable: no
   verify: no
-  notes: Definitional
 - id: glu25
   label: 25% glucose
   category: dextrose
@@ -231,7 +214,6 @@ fluids:
   energy_kj_100ml: 355.0
   editable: no
   verify: no
-  notes: Definitional
 - id: saline_09
   label: 0.9% sodium chloride
   category: saline
@@ -246,7 +228,6 @@ fluids:
   energy_kj_100ml: 0.0
   editable: no
   verify: no
-  notes: Definitional; existing tool uses 155
 - id: saline_045
   label: 0.45% sodium chloride
   category: saline
@@ -261,7 +242,6 @@ fluids:
   energy_kj_100ml: 0.0
   editable: no
   verify: no
-  notes: Definitional; existing tool uses 78
 - id: saline_flush
   label: 0.9% sodium chloride (drug flushes)
   category: saline
@@ -276,8 +256,6 @@ fluids:
   energy_kj_100ml: 0.0
   editable: no
   verify: no
-  notes: 0.9% saline used for drug flushes; intended to be entered as mL/24 hr. Na/Cl
-    154 mmol/L - flush volume can be a significant Na/fluid load in tiny babies
 - id: na_acetate
   label: Sodium acetate (arterial line patency)
   category: infusion
@@ -292,6 +270,3 @@ fluids:
   energy_kj_100ml: 0.0
   editable: no
   verify: no
-  notes: 'WNHS/KEMH Neonatal Sodium Acetate guideline: 4 mmol sodium acetate to 50
-    mL = 0.08 mmol/mL (80 mmol/L Na, 80 mmol/L acetate); usual rate 0.5 mL/hr. Acetate
-    not tracked; excludes minor Na/Cl from heparinised-saline diluent'

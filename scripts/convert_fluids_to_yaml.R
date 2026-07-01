@@ -19,7 +19,7 @@ out  <- if (length(args) >= 2) args[[2]] else "data/fluids.yaml"
 
 cols <- c("id", "label", "category", "na_mmol_l", "k_mmol_l", "cl_mmol_l",
           "po4_mmol_l", "ca_mmol_l", "protein_g_100ml", "glucose_g_100ml",
-          "lipid_g_100ml", "energy_kj_100ml", "editable", "verify", "notes")
+          "lipid_g_100ml", "energy_kj_100ml", "editable", "verify")
 num  <- c("na_mmol_l", "k_mmol_l", "cl_mmol_l", "po4_mmol_l", "ca_mmol_l",
           "protein_g_100ml", "glucose_g_100ml", "lipid_g_100ml", "energy_kj_100ml")
 
@@ -56,7 +56,6 @@ recs <- lapply(seq_len(nrow(df)), function(i) {
   for (c in num) rec[[c]] <- as.numeric(r[[c]])
   rec$editable <- isTRUE(as.logical(r$editable))
   rec$verify   <- isTRUE(as.logical(r$verify))
-  rec$notes    <- if (is.na(r$notes)) "" else as.character(r$notes)
   rec
 })
 
