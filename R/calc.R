@@ -52,6 +52,9 @@ macro_g_100ml <- function(comp) {
 # Convert an order to volume in mL/day.
 #   mode = "ml_hr"        -> rate is mL/hour (optionally infused over `hours` < 24)
 #   mode = "ml_kg_day"    -> rate is mL/kg/day (needs weight)
+#   mode = "ml_kg"        -> value is a per-kg dose given over the day (needs
+#                            weight); arithmetically the same as ml_kg_day but
+#                            labelled mL/kg for one-off doses (blood products)
 #   mode = "ml_24hr"      -> value is the total mL given over 24 h (= mL/day)
 #   mode = "ml_2hrly"     -> value is the mL given per feed, fed 2-hourly (12/day)
 #   mode = "ml_3hrly"     -> value is the mL given per feed, fed 3-hourly (8/day)
@@ -70,6 +73,7 @@ to_ml_day <- function(value, mode, weight_kg, hours = 24, g_per_100ml = NA_real_
   switch(mode,
     ml_hr     = value * hours,
     ml_kg_day = value * weight_kg,
+    ml_kg     = value * weight_kg,
     ml_24hr   = value,
     ml_2hrly  = value * 12,
     ml_3hrly  = value * 8,
@@ -88,6 +92,7 @@ from_ml_day <- function(ml_day, mode, weight_kg, g_per_100ml = NA_real_) {
   switch(mode,
     ml_hr     = ml_day / 24,
     ml_kg_day = ml_day / weight_kg,
+    ml_kg     = ml_day / weight_kg,
     ml_24hr   = ml_day,
     ml_2hrly  = ml_day / 12,
     ml_3hrly  = ml_day / 8,
@@ -132,6 +137,10 @@ compute_regimen <- function(orders, fluids, weight_kg, overrides = list()) {
                "po4_mmol_kg", "ca_mmol_kg", "protein_g_kg", "lipid_g_kg",
                "gur_mg_kg_min", "energy_kj_kg")
   totals <- setNames(as.list(rep(0, length(outputs))), outputs)
+  # Continuous-rate volume: blood products are one-off transfusions, not a
+  # running rate, so they are excluded here (but still count toward ml_day /
+  # TFI, i.e. total fluid input)
+  totals$ml_day_ex_blood <- 0
   lines  <- list()
 
   if (!is.null(orders) && nrow(orders) > 0) {
@@ -153,6 +162,8 @@ compute_regimen <- function(orders, fluids, weight_kg, overrides = list()) {
         list(fluid_id = fid, label = comp$label, category = comp$category), contr
       )
       for (o in outputs) totals[[o]] <- totals[[o]] + contr[[o]]
+      if (!identical(comp$category, "blood"))
+        totals$ml_day_ex_blood <- totals$ml_day_ex_blood + contr$ml_day
     }
   }
 

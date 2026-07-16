@@ -28,7 +28,8 @@ FLUIDS <- load_fluids("data/fluids.yaml")
 # Dropdown choices grouped by category
 fluid_choices <- local({
   cats <- c(enteral = "Enteral feeds", ivn = "IVN", lipid = "Lipid",
-            dextrose = "Dextrose", saline = "Saline", infusion = "Infusions")
+            dextrose = "Dextrose", saline = "Saline", infusion = "Infusions",
+            blood = "Blood products")
   out <- list()
   for (cat in names(cats)) {
     sub <- FLUIDS[FLUIDS$category == cat, ]
@@ -52,12 +53,14 @@ fluid_category <- function(id) {
   FLUIDS$category[match(id, FLUIDS$id)]
 }
 
-# Rate units offered for a given fluid: the flush uses mL/24 hr only; enteral
-# feeds add per-feed x-hourly volumes; lipid/IVN add a g/kg/day macro dose;
-# everything else uses mL/hr or mL/kg/day
+# Rate units offered for a given fluid: the flush uses mL/24 hr only; blood
+# products use a per-kg transfusion dose (mL/kg) only; enteral feeds add
+# per-feed x-hourly volumes; lipid/IVN add a g/kg/day macro dose; everything
+# else uses mL/hr or mL/kg/day
 mode_choices <- function(fluid) {
-  if (identical(fluid, FLUSH_ID)) return(c("mL/24 hr" = "ml_24hr"))
   cat <- fluid_category(fluid)
+  if (identical(fluid, FLUSH_ID)) return(c("mL/24 hr" = "ml_24hr"))
+  if (isTRUE(cat == "blood")) return(c("mL/kg" = "ml_kg"))
   if (identical(cat, "enteral")) return(FEED_MODE_CHOICES)
   if (isTRUE(cat %in% c("lipid", "ivn"))) return(MACRO_MODE_CHOICES)
   MODE_CHOICES
@@ -68,6 +71,7 @@ mode_choices <- function(fluid) {
 mode_kind <- function(fluid) {
   cat <- fluid_category(fluid)
   if (identical(fluid, FLUSH_ID)) "flush"
+  else if (isTRUE(cat == "blood")) "blood"
   else if (identical(cat, "enteral")) "enteral"
   else if (isTRUE(cat %in% c("lipid", "ivn"))) "macro"
   else "std"
@@ -75,7 +79,7 @@ mode_kind <- function(fluid) {
 
 # Human-readable unit label for every rate mode (used in the text summary)
 ALL_MODE_LABELS <- c(ml_hr = "mL/hr", ml_kg_day = "mL/kg/day",
-                     g_kg_day = "g/kg/day",
+                     ml_kg = "mL/kg", g_kg_day = "g/kg/day",
                      ml_2hrly = "mL Q2H", ml_3hrly = "mL Q3H",
                      ml_4hrly = "mL Q4H", ml_24hr = "mL/24 hr")
 
@@ -121,8 +125,10 @@ DEFAULT_IVN <- list(
 METRICS <- list(
   list(key = "tfi_ml_kg_day", name = "TFI",          unit = "mL/kg/d",   dp = 0,
        line_key = "ml_kg_day"),
-  list(key = "ml_day",        name = "Rate",         unit = "mL/hr",     dp = 1,
-       transform = function(x) x / 24),
+  # Rate excludes blood products (one-off transfusions, not a running rate);
+  # they still count toward TFI and the fluid-balance input volume
+  list(key = "ml_day_ex_blood", name = "Rate",       unit = "mL/hr",     dp = 1,
+       line_key = "ml_day", transform = function(x) x / 24),
   list(key = "gur_mg_kg_min", name = "GUR",          unit = "mg/kg/min", dp = 1),
   list(key = "protein_g_kg",  name = "Protein",      unit = "g/kg/d",    dp = 1),
   list(key = "lipid_g_kg",    name = "Lipid",        unit = "g/kg/d",    dp = 1),
@@ -232,7 +238,7 @@ regimen_server <- function(id, weight, fluids, seed = SEED_ROWS) {
         val <- input[[paste0("value_", rid)]]
         w   <- weight()
         if (is.null(val) || is.na(val)) return()
-        needs_w <- any(c("ml_kg_day", "g_kg_day") %in% c(old_mode, new_mode))
+        needs_w <- any(c("ml_kg_day", "ml_kg", "g_kg_day") %in% c(old_mode, new_mode))
         if (needs_w && (is.null(w) || is.na(w) || w <= 0)) return()
         # g/kg/day conversions need the fluid's macro density; skip (leave the
         # value as-is) if it is unavailable rather than blanking the field.
@@ -245,7 +251,8 @@ regimen_server <- function(id, weight, fluids, seed = SEED_ROWS) {
         updateNumericInput(session, paste0("value_", rid), value = round(converted, dp))
       }, ignoreInit = TRUE)
 
-      # The rate-unit dropdown depends on the fluid: the flush is mL/24 hr only,
+      # The rate-unit dropdown depends on the fluid: the flush is mL/24 hr
+      # only, blood products are mL/kg only,
       # enteral feeds add per-feed x-hourly volumes, everything else uses
       # mL/hr or mL/kg/day. Rebuild it only when the fluid moves between these
       # groups, keeping the current unit if it is still valid (otherwise the new
@@ -377,8 +384,18 @@ ui <- page_fillable(
       border:1px solid #cfe0ea; border-radius:.4rem; font-size:.85rem; color:#33474f; }
     .target-band .tb-gap { font-weight:700; color:#0b6e99; }
     .target-band .tb-lbl { color:#6b757b; }
-    /* trim dead space at the bottom of the outputs card */
-    .outputs-card > .card-body { padding-bottom:.35rem; }
+    /* trim dead space at the bottom of the outputs card: tighten the flex gap
+       and bottom padding, and collapse empty output placeholders (target gap,
+       fluid balance, warnings, detail) so they don't each add a blank gap row */
+    .outputs-card > .card-body { padding-bottom:.35rem; gap:.35rem; }
+    .outputs-card > .card-body > .shiny-html-output:empty { display:none; }
+    /* tighten the page-level gap and collapse the empty weight-warning
+       placeholder so the outputs card sits close under the header */
+    body.bslib-page-fill { gap:.4rem; }
+    body.bslib-page-fill > .shiny-html-output:empty { display:none; }
+    /* the per-input breakdown's column grid carries a default 1rem bottom
+       margin - remove it so the table ends flush with the card's padding */
+    .detail .bslib-grid { margin-bottom:0; }
     .no-weight { padding:1rem .2rem; color:#b35a00; font-weight:600; font-size:1rem; }
     .weight-warn { margin:.2rem 0 .5rem; padding:.5rem .8rem; background:#fdeaea;
       border:1px solid #e3a3a3; border-radius:.4rem; color:#a11; font-weight:700; }
@@ -443,6 +460,7 @@ ui <- page_fillable(
       numericInput("urine_output", "Urine output (mL/kg/hr, optional)", value = NA,
                    min = 0, max = 20, step = 0.1, width = "175px"),
       actionButton("copy", "Copy Current → Proposed", class = "btn-light btn-sm"),
+      actionButton("pick_outputs", "Choose outputs", class = "btn-light btn-sm"),
       actionButton("summary", "Summary for notes", class = "btn-light btn-sm"),
       actionButton("reset", "Reset all", class = "btn-light btn-sm")
     )
@@ -455,17 +473,9 @@ ui <- page_fillable(
     class = "outputs-card",
     card_header("Outputs - Current vs Proposed"),
     card_body(
-      accordion(
-        class = "outputs-pick mb-2", open = FALSE,
-        accordion_panel(
-          "Choose outputs to show / include in notes",
-          checkboxGroupInput("shown_metrics", NULL, choices = METRIC_CHOICES,
-                             selected = unname(METRIC_CHOICES), inline = TRUE)
-        )
-      ),
       uiOutput("comparison"), uiOutput("target_gap"),
-      uiOutput("fluid_balance"), uiOutput("unit_mismatch"),
-      uiOutput("detail"))
+      uiOutput("fluid_balance"), uiOutput("blood_note"),
+      uiOutput("unit_mismatch"), uiOutput("detail"))
   ),
 
   layout_columns(
@@ -524,8 +534,29 @@ server <- function(input, output, session) {
     updateNumericInput(session, "weight", value = 0)
     updateNumericInput(session, "target_tfi", value = NA)
     updateNumericInput(session, "urine_output", value = NA)
+    shown_metrics_rv(unname(METRIC_CHOICES))
     updateCheckboxGroupInput(session, "shown_metrics", selected = unname(METRIC_CHOICES))
     weight_warn(NULL)
+  })
+
+  # Disclaimer shown whenever either regimen contains a blood product: they are
+  # deliberately counted in TFI / sodium / fluid balance only
+  BLOOD_NOTE_TEXT <- paste(
+    "Blood products are only included in the TFI (including target TFI),",
+    "sodium, and fluid input vs urine output calculations.",
+    "They are excluded from all other outputs, including the mL/hr rate.")
+  has_blood <- reactive({
+    any_blood <- function(o) {
+      if (is.null(o) || nrow(o) == 0) return(FALSE)
+      ids <- o$fluid_id[!is.na(o$fluid_id) & o$fluid_id != ""]
+      any(FLUIDS$category[match(ids, FLUIDS$id)] == "blood", na.rm = TRUE)
+    }
+    any_blood(cur$orders()) || any_blood(prop$orders())
+  })
+
+  output$blood_note <- renderUI({
+    if (!has_blood()) return(NULL)
+    div(class = "dup-warn", paste("Note:", BLOOD_NOTE_TEXT))
   })
 
   # Soft warning: a fluid present in BOTH columns but entered in different units
@@ -556,10 +587,31 @@ server <- function(input, output, session) {
     !is.null(w) && !is.na(w) && w > 0
   })
 
+  # Selected output metrics (tiles shown + included in the notes summary). Held
+  # server-side because the checkbox group only exists while the picker modal is
+  # open; all outputs are selected on startup.
+  shown_metrics_rv <- reactiveVal(unname(METRIC_CHOICES))
+
+  observeEvent(input$pick_outputs, {
+    showModal(modalDialog(
+      title = "Choose outputs to show / include in notes",
+      easyClose = TRUE,
+      checkboxGroupInput("shown_metrics", NULL, choices = METRIC_CHOICES,
+                         selected = shown_metrics_rv(), inline = TRUE),
+      footer = modalButton("Done")
+    ))
+  })
+
+  # ignoreNULL = FALSE so unticking every box registers as "none selected";
+  # closing the modal sends no update, so the last selection is kept
+  observeEvent(input$shown_metrics, {
+    shown_metrics_rv(input$shown_metrics %||% character(0))
+  }, ignoreNULL = FALSE, ignoreInit = TRUE)
+
   # Outputs the user has ticked to show (tiles) and include in the notes summary.
   # Preserves METRICS order; empty when nothing is ticked.
   visible_metrics <- reactive({
-    sel <- input$shown_metrics %||% character(0)
+    sel <- shown_metrics_rv()
     Filter(function(m) m$key %in% sel, METRICS)
   })
 
@@ -568,8 +620,8 @@ server <- function(input, output, session) {
       return(div(class = "no-weight", "Enter a working weight (kg) to see the outputs."))
     vis <- visible_metrics()
     if (length(vis) == 0)
-      return(div(class = "cmp-note", "No outputs selected - tick one or more under ",
-                 tags$em("Choose outputs to show"), " above."))
+      return(div(class = "cmp-note", "No outputs selected - tick one or more via the ",
+                 tags$em("Choose outputs"), " button in the header."))
     ct <- cur$result()$totals
     pt <- prop$result()$totals
     sel <- selected_metric()
@@ -693,13 +745,17 @@ server <- function(input, output, session) {
                 fmt_trim(input_ml, 0), fmt_trim(urine_ml, 0), sgn, fmt_trim(abs(diff_ml), 0)))
     } else character(0)
 
+    blood_lines <- if (has_blood()) c("", paste("Note:", BLOOD_NOTE_TEXT))
+                   else character(0)
+
     parts <- c(
       hdr, "",
       "Current regimen:",  format_orders(cur$orders()),  "",
       "Proposed regimen:", format_orders(prop$orders()), "",
       "Outputs (Current -> Proposed):",
       out_lines,
-      balance_lines)
+      balance_lines,
+      blood_lines)
 
     paste(parts, collapse = "\n")
   })
@@ -735,11 +791,17 @@ server <- function(input, output, session) {
     if (!has_weight()) return(NULL)
     key <- selected_metric()
     if (is.null(key)) return(NULL)
-    if (!key %in% (input$shown_metrics %||% character(0))) return(NULL)  # hidden -> no panel
+    if (!key %in% shown_metrics_rv()) return(NULL)  # hidden -> no panel
     m  <- Filter(function(x) x$key == key, METRICS)[[1]]
     lk <- m$line_key %||% m$key
 
+    # Blood products count toward TFI and sodium only (not the mL/hr rate), so
+    # their rows are dropped from every other metric's breakdown
+    keep_blood <- m$key %in% c("tfi_ml_kg_day", "na_mmol_kg")
+
     one_side <- function(lines, title) {
+      if (!keep_blood && !is.null(lines) && nrow(lines) > 0)
+        lines <- lines[lines$category != "blood", , drop = FALSE]
       if (is.null(lines) || nrow(lines) == 0)
         return(div(class = "bd-col", div(class = "bd-title", title),
                    div(class = "bd-empty", "No inputs")))
@@ -770,6 +832,13 @@ server <- function(input, output, session) {
   })
   output$cur_summary  <- mk_summary(cur$result)
   output$prop_summary <- mk_summary(prop$result)
+
+  # The .shiny-html-output:empty CSS rule display:none's these placeholders
+  # until they have content, and Shiny suspends hidden outputs by default -
+  # without this they would never render and stay empty (hidden) forever
+  for (id in c("comparison", "target_gap", "fluid_balance", "blood_note",
+               "unit_mismatch", "detail"))
+    outputOptions(output, id, suspendWhenHidden = FALSE)
 }
 
 shinyApp(ui, server)
