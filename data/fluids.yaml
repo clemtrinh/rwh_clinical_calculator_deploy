@@ -281,9 +281,9 @@ fluids:
 - id: na_acetate
   label: Sodium acetate (arterial line patency)
   category: infusion
-  na_mmol_l: 80.0
+  na_mmol_l: 95.0
   k_mmol_l: 0.0
-  cl_mmol_l: 0.0
+  cl_mmol_l: 15.0
   po4_mmol_l: 0.0
   ca_mmol_l: 0.0
   protein_g_100ml: 0.0
