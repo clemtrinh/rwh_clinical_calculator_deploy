@@ -7,7 +7,7 @@
 
 FLUID_COLS <- c("id", "label", "category", "na_mmol_l", "k_mmol_l", "cl_mmol_l",
                 "po4_mmol_l", "ca_mmol_l", "protein_g_100ml", "glucose_g_100ml",
-                "lipid_g_100ml", "energy_kj_100ml", "editable", "verify", "notes")
+                "lipid_g_100ml", "energy_kj_100ml")
 FLUID_NUM  <- c("na_mmol_l", "k_mmol_l", "cl_mmol_l", "po4_mmol_l", "ca_mmol_l",
                 "protein_g_100ml", "glucose_g_100ml", "lipid_g_100ml", "energy_kj_100ml")
 
@@ -31,11 +31,9 @@ load_fluids <- function(path = "data/fluids.yaml") {
 
   df <- read_fluids_yaml(path)
 
-  for (col in c("id", "label", "category", "notes"))
+  for (col in c("id", "label", "category"))
     if (col %in% names(df)) df[[col]] <- as.character(df[[col]])
   for (col in FLUID_NUM) df[[col]] <- as.numeric(df[[col]])
-  df$editable <- as.logical(df$editable)
-  df$verify   <- as.logical(df$verify)
   df
 }
 

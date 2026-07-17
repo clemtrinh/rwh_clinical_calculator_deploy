@@ -1,0 +1,10 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+# Generated shinylive static site (built in CI, not committed)
+/site/
+
+# Claude Code session files
+.claude/

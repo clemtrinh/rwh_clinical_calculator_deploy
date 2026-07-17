@@ -1,23 +1,23 @@
-﻿id,label,category,na_mmol_l,k_mmol_l,cl_mmol_l,po_mmol/L,ca_mmol_l,protein_g_100ml,glucose_g_100ml,lipid_g_100ml,energy_kj_100ml,editable,verify,notes
-ebm,EBM,enteral,10,13,12,5,6.9,1.3,7.3,3.5,280,FALSE,TRUE,Na set to 9 mmol/L to match existing sodium tool; other values are reference and need local verification. Lipid column tracks IV lipid only (enteral fat not counted)
-ebm_hmf_half,EBM + 1/2 fortifier,enteral,20,19,22,12,16,2,7.9,3.9,308,FALSE,TRUE,
-ebm_hmf,EBM + fortifier,enteral,26,25,21,19,26,2.7,8.5,4.2,345,FALSE,TRUE,"Fortified EBM - depends on which HMF and dose; placeholder values, VERIFY"
-pdm,PDM,enteral,5,11,8.7,4,6.5,1,7.6,3.8,289,FALSE,TRUE,
-pdm_125hmf,PDM + 125% fortifier,enteral,25,27,20,22,30,2.8,9.2,4.7,377,FALSE,TRUE,
-ptf,Preterm formula,enteral,23,19,24,17,25,2.7,8.8,3.8,335,FALSE,TRUE,Single preterm formula - confirm which product and per-100mL composition
-term_formula,Term formula,enteral,10.8,19.8,15,9,14.7,1.3,7.4,3.4,280,FALSE,TRUE,Single term formula - confirm which product and per-100mL composition
-ivn_std,IVN,ivn,52,35,23.6,26,23,4,10,0,227,TRUE,TRUE,"Editable bag. Na 54 mmol/L & protein 4% (40 g/L) match existing sodium tool; K/Cl/Ca/glucose are placeholders, VERIFY"
-lipid17,Lipid 17%,lipid,0,0,0,0,0,0,0,17,710,FALSE,TRUE,Treated as 17% (0.17 g/mL) to match existing Women's tool
-glu5,5% glucose,dextrose,0,0,0,0,0,0,5,0,71,FALSE,FALSE,Definitional
-glu10,10% glucose,dextrose,0,0,0,0,0,0,10,0,142,FALSE,FALSE,Definitional
-glu12.5,12.5% glucose,dextrose,0,0,0,0,0,0,12.5,0,178,FALSE,FALSE,
-glu15,15% glucose,dextrose,0,0,0,0,0,0,15,0,213,FALSE,FALSE,Definitional
-glu20,20% glucose,dextrose,0,0,0,0,0,0,20,0,284,FALSE,FALSE,Definitional
-glu25,25% glucose,dextrose,0,0,0,0,0,0,25,0,355,FALSE,FALSE,Definitional
-saline_09,0.9% sodium chloride,saline,154,0,154,0,0,0,0,0,0,FALSE,FALSE,Definitional; existing tool uses 155
-saline_045,0.45% sodium chloride,saline,77,0,77,0,0,0,0,0,0,FALSE,FALSE,Definitional; existing tool uses 78
-saline_flush,0.9% sodium chloride (drug flushes),saline,154,0,154,0,0,0,0,0,0,FALSE,FALSE,0.9% saline used for drug flushes; intended to be entered as mL/24 hr. Na/Cl 154 mmol/L - flush volume can be a significant Na/fluid load in tiny babies
-na_acetate,Sodium acetate (arterial line patency),infusion,95,0,15,0,0,0,0,0,0,FALSE,FALSE,"WNHS/KEMH Neonatal Sodium Acetate guideline: 4 mmol sodium acetate to 50 mL = 0.08 mmol/mL (80 mmol/L Na, 80 mmol/L acetate); usual rate 0.5 mL/hr. Acetate not tracked; excludes minor Na/Cl from heparinised-saline diluent"
-prbc,Packed red blood cells (PRBC),blood,170,0,0,0,0,0,0,0,0,FALSE,TRUE,Blood product - counted toward fluid volume and sodium only; other constituents intentionally not tracked. Entered as mL/kg (transfusion dose over the day)
-ffp,Fresh frozen plasma (FFP),blood,140,0,0,0,0,0,0,0,0,FALSE,TRUE,Blood product - counted toward fluid volume and sodium only; other constituents intentionally not tracked. Entered as mL/kg (transfusion dose over the day)
-platelets,Platelets,blood,114,0,0,0,0,0,0,0,0,FALSE,TRUE,Blood product - counted toward fluid volume and sodium only; other constituents intentionally not tracked. Entered as mL/kg (transfusion dose over the day)
+id,label,category,na_mmol_l,k_mmol_l,cl_mmol_l,po_mmol/L,ca_mmol_l,protein_g_100ml,glucose_g_100ml,lipid_g_100ml,energy_kj_100ml
+ebm,EBM,enteral,10,13,12,5,6.9,1.3,7.3,3.5,280
+ebm_hmf_half,EBM + 1/2 fortifier,enteral,20,19,22,12,16,2,7.9,3.9,308
+ebm_hmf,EBM + fortifier,enteral,26,25,21,19,26,2.7,8.5,4.2,345
+pdm,PDM,enteral,5,11,8.7,4,6.5,1,7.6,3.8,289
+pdm_125hmf,PDM + 125% fortifier,enteral,25,27,20,22,30,2.8,9.2,4.7,377
+ptf,Preterm formula,enteral,23,19,24,17,25,2.7,8.8,3.8,335
+term_formula,Term formula,enteral,10.8,19.8,15,9,14.7,1.3,7.4,3.4,280
+ivn_std,IVN,ivn,52,35,23.6,26,23,4,10,0,227
+lipid17,Lipid 17%,lipid,0,0,0,0,0,0,0,17,710
+glu5,5% glucose,dextrose,0,0,0,0,0,0,5,0,71
+glu10,10% glucose,dextrose,0,0,0,0,0,0,10,0,142
+glu12.5,12.5% glucose,dextrose,0,0,0,0,0,0,12.5,0,178
+glu15,15% glucose,dextrose,0,0,0,0,0,0,15,0,213
+glu20,20% glucose,dextrose,0,0,0,0,0,0,20,0,284
+glu25,25% glucose,dextrose,0,0,0,0,0,0,25,0,355
+saline_09,0.9% sodium chloride,saline,154,0,154,0,0,0,0,0,0
+saline_045,0.45% sodium chloride,saline,77,0,77,0,0,0,0,0,0
+saline_flush,0.9% sodium chloride (drug flushes),saline,154,0,154,0,0,0,0,0,0
+na_acetate,Sodium acetate (arterial line patency),infusion,95,0,15,0,0,0,0,0,0
+prbc,Packed red blood cells (PRBC),blood,170,0,0,0,0,0,0,0,0
+ffp,Fresh frozen plasma (FFP),blood,140,0,0,0,0,0,0,0,0
+platelets,Platelets,blood,114,0,0,0,0,0,0,0,0

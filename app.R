@@ -604,9 +604,18 @@ server <- function(input, output, session) {
       easyClose = TRUE,
       checkboxGroupInput("shown_metrics", NULL, choices = METRIC_CHOICES,
                          selected = shown_metrics_rv(), inline = TRUE),
-      footer = modalButton("Done")
+      footer = tagList(
+        actionButton("metrics_clear_all", "Clear All", class = "btn-light btn-sm"),
+        actionButton("metrics_include_all", "Include All", class = "btn-light btn-sm"),
+        modalButton("Done")
+      )
     ))
   })
+
+  observeEvent(input$metrics_clear_all,
+    updateCheckboxGroupInput(session, "shown_metrics", selected = character(0)))
+  observeEvent(input$metrics_include_all,
+    updateCheckboxGroupInput(session, "shown_metrics", selected = unname(METRIC_CHOICES)))
 
   # ignoreNULL = FALSE so unticking every box registers as "none selected";
   # closing the modal sends no update, so the last selection is kept

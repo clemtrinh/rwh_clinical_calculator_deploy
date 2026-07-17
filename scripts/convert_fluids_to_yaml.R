@@ -2,15 +2,9 @@
 # =============================================================================
 # Convert the editable fluid/feed composition source into data/fluids.yaml,
 # the deployment artifact the app reads.
-#
-# The source is normally data/fluids.csv (edited in Excel), but an .xlsx/.xlsm
-# is also accepted.
-#
 # Usage:
 #   Rscript scripts/convert_fluids_to_yaml.R [source] [output]
 #   # defaults: source = data/fluids.csv, output = data/fluids.yaml
-#
-# Workflow: edit the CSV -> run this -> commit/deploy data/fluids.yaml.
 # =============================================================================
 
 args <- commandArgs(trailingOnly = TRUE)
@@ -19,7 +13,7 @@ out  <- if (length(args) >= 2) args[[2]] else "data/fluids.yaml"
 
 cols <- c("id", "label", "category", "na_mmol_l", "k_mmol_l", "cl_mmol_l",
           "po4_mmol_l", "ca_mmol_l", "protein_g_100ml", "glucose_g_100ml",
-          "lipid_g_100ml", "energy_kj_100ml", "editable", "verify", "notes")
+          "lipid_g_100ml", "energy_kj_100ml")
 num  <- c("na_mmol_l", "k_mmol_l", "cl_mmol_l", "po4_mmol_l", "ca_mmol_l",
           "protein_g_100ml", "glucose_g_100ml", "lipid_g_100ml", "energy_kj_100ml")
 
@@ -54,9 +48,6 @@ recs <- lapply(seq_len(nrow(df)), function(i) {
   rec <- list(id = as.character(r$id), label = as.character(r$label),
               category = as.character(r$category))
   for (c in num) rec[[c]] <- as.numeric(r[[c]])
-  rec$editable <- isTRUE(as.logical(r$editable))
-  rec$verify   <- isTRUE(as.logical(r$verify))
-  rec$notes    <- if (is.na(r$notes)) "" else as.character(r$notes)
   rec
 })
 
