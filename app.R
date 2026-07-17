@@ -165,14 +165,13 @@ order_row_ui <- function(ns, id, fluid = NULL, mode = "ml_hr", value = 0) {
 regimen_ui <- function(id) {
   ns <- NS(id)
   tagList(
-    actionButton(ns("add"), "+ Add fluid / feed", class = "btn-primary btn-sm"),
-    div(class = "order-header mt-3",
+    div(class = "order-header",
         fluidRow(column(5, "Fluid / feed"), column(3, "Rate"),
                  column(3, "Amount"), column(1, ""))),
     div(id = ns("orders_container")),
     uiOutput(ns("dup_warning")),
     accordion(
-      class = "mt-3",
+      class = "mt-2",
       open = FALSE,
       accordion_panel(
         "IVN bag composition (editable)",
@@ -399,7 +398,7 @@ ui <- page_fillable(
     .no-weight { padding:1rem .2rem; color:#b35a00; font-weight:600; font-size:1rem; }
     .weight-warn { margin:.2rem 0 .5rem; padding:.5rem .8rem; background:#fdeaea;
       border:1px solid #e3a3a3; border-radius:.4rem; color:#a11; font-weight:700; }
-    .dup-warn { margin-top:.5rem; padding:.4rem .6rem; font-size:.8rem; color:#8a5a00;
+    .dup-warn { margin-top:.15rem; padding:.4rem .6rem; font-size:.8rem; color:#8a5a00;
       background:#fff6e6; border:1px solid #f0d9a8; border-radius:.4rem; }
     .tile { cursor:pointer; transition:box-shadow .1s; }
     .tile:hover { box-shadow:0 0 0 2px #cfe6f2 inset; }
@@ -421,8 +420,13 @@ ui <- page_fillable(
     /* regimen editors */
     .cur-head  { border-top:4px solid #8a949a; font-weight:700; }
     .prop-head { border-top:4px solid #0b6e99; font-weight:700; }
+    .regimen-head { display:flex; align-items:center; gap:.5rem;
+      padding-top:.35rem; padding-bottom:.35rem; }
+    .regimen-head .btn { min-width:65%; }
+    .regimen-body { padding-top:.4rem; padding-bottom:.5rem; }
     .summary { color:#6b757b; font-weight:400; font-size:.85rem; }
     .order-row { padding-top:.25rem; }
+    .order-row:last-child .shiny-input-container { margin-bottom:0; }
     .order-header { font-size:.72rem; color:#666; font-weight:600; }
   ")),
   # Copy-to-clipboard for the summary box. Tries the async Clipboard API, but
@@ -481,13 +485,15 @@ ui <- page_fillable(
   layout_columns(
     col_widths = c(6, 6),
     card(full_screen = TRUE,
-      card_header(class = "cur-head",
-        "Current  ", tags$span(class = "summary", textOutput("cur_summary", inline = TRUE))),
-      card_body(regimen_ui("cur"))),
+      card_header(class = "cur-head regimen-head",
+        "Current  ", tags$span(class = "summary", textOutput("cur_summary", inline = TRUE)),
+        actionButton(NS("cur")("add"), "+ Add fluid / feed", class = "btn-primary btn-sm ms-auto")),
+      card_body(class = "regimen-body", regimen_ui("cur"))),
     card(full_screen = TRUE,
-      card_header(class = "prop-head",
-        "Proposed  ", tags$span(class = "summary", textOutput("prop_summary", inline = TRUE))),
-      card_body(regimen_ui("prop")))
+      card_header(class = "prop-head regimen-head",
+        "Proposed  ", tags$span(class = "summary", textOutput("prop_summary", inline = TRUE)),
+        actionButton(NS("prop")("add"), "+ Add fluid / feed", class = "btn-primary btn-sm ms-auto")),
+      card_body(class = "regimen-body", regimen_ui("prop")))
   )
 )
 

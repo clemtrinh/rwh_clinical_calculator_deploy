@@ -8,9 +8,6 @@
 # Local use:   Rscript build_site.R
 # CI use:      same command, run by .github/workflows/deploy.yml
 #
-# Only the files the app needs at runtime are exported (app.R, R/, data/), so
-# the repo's .git, .github, dev scripts and build tooling are never bundled
-# into the published site.
 # =============================================================================
 
 if (!requireNamespace("shinylive", quietly = TRUE))
