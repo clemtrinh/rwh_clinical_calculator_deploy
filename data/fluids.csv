@@ -14,6 +14,10 @@ glu12.5,12.5% glucose,dextrose,0,0,0,0,0,0,12.5,0,178
 glu15,15% glucose,dextrose,0,0,0,0,0,0,15,0,213
 glu20,20% glucose,dextrose,0,0,0,0,0,0,20,0,284
 glu25,25% glucose,dextrose,0,0,0,0,0,0,25,0,355
+glu10_nacl0225_kcl20,10% dextrose + 0.225% NaCl + 20mmol/L KCl,dextrose,38,20,58,0,0,0,10,0,142
+glu12.5_nacl0225_kcl20,12.5% dextrose + 0.225% NaCl + 20mmol/L KCl,dextrose,38,20,58,0,0,0,12.5,0,178
+glu15_nacl0225_kcl20,15% dextrose + 0.225% NaCl + 20mmol/L KCl,dextrose,38,20,58,0,0,0,15,0,213
+glu20_nacl0225_kcl20,20% dextrose + 0.225% NaCl + 20mmol/L KCl,dextrose,38,20,58,0,0,0,20,0,284
 saline_09,0.9% sodium chloride,saline,154,0,154,0,0,0,0,0,0
 saline_045,0.45% sodium chloride,saline,77,0,77,0,0,0,0,0,0
 saline_flush,0.9% sodium chloride (drug flushes),saline,154,0,154,0,0,0,0,0,0

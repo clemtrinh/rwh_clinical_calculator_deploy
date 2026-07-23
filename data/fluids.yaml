@@ -184,6 +184,54 @@ fluids:
   glucose_g_100ml: 25.0
   lipid_g_100ml: 0.0
   energy_kj_100ml: 355.0
+- id: glu10_nacl0225_kcl20
+  label: 10% dextrose + 0.225% NaCl + 20mmol/L KCl
+  category: dextrose
+  na_mmol_l: 38.0
+  k_mmol_l: 20.0
+  cl_mmol_l: 58.0
+  po4_mmol_l: 0.0
+  ca_mmol_l: 0.0
+  protein_g_100ml: 0.0
+  glucose_g_100ml: 10.0
+  lipid_g_100ml: 0.0
+  energy_kj_100ml: 142.0
+- id: glu12.5_nacl0225_kcl20
+  label: 12.5% dextrose + 0.225% NaCl + 20mmol/L KCl
+  category: dextrose
+  na_mmol_l: 38.0
+  k_mmol_l: 20.0
+  cl_mmol_l: 58.0
+  po4_mmol_l: 0.0
+  ca_mmol_l: 0.0
+  protein_g_100ml: 0.0
+  glucose_g_100ml: 12.5
+  lipid_g_100ml: 0.0
+  energy_kj_100ml: 178.0
+- id: glu15_nacl0225_kcl20
+  label: 15% dextrose + 0.225% NaCl + 20mmol/L KCl
+  category: dextrose
+  na_mmol_l: 38.0
+  k_mmol_l: 20.0
+  cl_mmol_l: 58.0
+  po4_mmol_l: 0.0
+  ca_mmol_l: 0.0
+  protein_g_100ml: 0.0
+  glucose_g_100ml: 15.0
+  lipid_g_100ml: 0.0
+  energy_kj_100ml: 213.0
+- id: glu20_nacl0225_kcl20
+  label: 20% dextrose + 0.225% NaCl + 20mmol/L KCl
+  category: dextrose
+  na_mmol_l: 38.0
+  k_mmol_l: 20.0
+  cl_mmol_l: 58.0
+  po4_mmol_l: 0.0
+  ca_mmol_l: 0.0
+  protein_g_100ml: 0.0
+  glucose_g_100ml: 20.0
+  lipid_g_100ml: 0.0
+  energy_kj_100ml: 284.0
 - id: saline_09
   label: 0.9% sodium chloride
   category: saline
