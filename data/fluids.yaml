@@ -257,7 +257,7 @@ fluids:
   lipid_g_100ml: 0.0
   energy_kj_100ml: 0.0
 - id: saline_flush
-  label: 0.9% sodium chloride (drug flushes)
+  label: 0.9% sodium chloride (medication flushes)
   category: saline
   na_mmol_l: 154.0
   k_mmol_l: 0.0
