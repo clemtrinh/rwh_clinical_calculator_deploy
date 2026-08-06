@@ -140,9 +140,14 @@ METRICS <- list(
   list(key = "energy_kj_kg",  name = "Energy",       unit = "kJ/kg/d",   dp = 0)
 )
 
-# Choices for the show/hide outputs picker: label -> metric key. All on by default.
+# Choices for the show/hide outputs picker: label -> metric key.
 METRIC_CHOICES <- setNames(vapply(METRICS, `[[`, "", "key"),
                            vapply(METRICS, `[[`, "", "name"))
+
+# Outputs ticked by default (on startup and via the picker): TFI, Rate, GUR,
+# Protein, Lipid. Users can add the rest via the Choose outputs button.
+DEFAULT_METRICS <- c("tfi_ml_kg_day", "ml_day_ex_blood", "gur_mg_kg_min",
+                     "protein_g_kg", "lipid_g_kg")
 
 # One editable order row 
 order_row_ui <- function(ns, id, fluid = NULL, mode = "ml_hr", value = 0) {
@@ -540,8 +545,8 @@ server <- function(input, output, session) {
     updateNumericInput(session, "weight", value = 0)
     updateNumericInput(session, "target_tfi", value = NA)
     updateNumericInput(session, "urine_output", value = NA)
-    shown_metrics_rv(unname(METRIC_CHOICES))
-    updateCheckboxGroupInput(session, "shown_metrics", selected = unname(METRIC_CHOICES))
+    shown_metrics_rv(DEFAULT_METRICS)
+    updateCheckboxGroupInput(session, "shown_metrics", selected = DEFAULT_METRICS)
     weight_warn(NULL)
   })
 
@@ -595,10 +600,10 @@ server <- function(input, output, session) {
 
   # Selected output metrics (tiles shown + included in the notes summary). Held
   # server-side because the checkbox group only exists while the picker modal is
-  # open; all outputs are selected on startup.
-  shown_metrics_rv <- reactiveVal(unname(METRIC_CHOICES))
+  # open; a default subset is ticked on startup.
+  shown_metrics_rv <- reactiveVal(DEFAULT_METRICS)
 
-  observeEvent(input$pick_outputs, {
+  show_outputs_modal <- function() {
     showModal(modalDialog(
       title = "Choose outputs to show / include in notes",
       easyClose = TRUE,
@@ -610,7 +615,13 @@ server <- function(input, output, session) {
         modalButton("Done")
       )
     ))
-  })
+  }
+
+  # Prompt the user to choose outputs as soon as the app opens (runs once, in a
+  # reactive context so the modal can read the current selection).
+  observeEvent(TRUE, show_outputs_modal(), once = TRUE)
+
+  observeEvent(input$pick_outputs, show_outputs_modal())
 
   observeEvent(input$metrics_clear_all,
     updateCheckboxGroupInput(session, "shown_metrics", selected = character(0)))
