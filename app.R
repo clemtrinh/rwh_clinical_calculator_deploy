@@ -1,3 +1,5 @@
+# REMEMBER TO REMOVE GOOGLE ANALYTICS TAG BEFORE MIGRATION TO INTRANET
+
 # =============================================================================
 # NICU Fluid / Electrolyte / Nutrition calculator 
 #
@@ -363,10 +365,8 @@ ui <- page_fillable(
   theme = bs_theme(version = 5, primary = "#0b6e99"),
   tags$head(
     # Google Analytics (gtag.js). Loads from googletagmanager.com, so it only
-    # works on the public GitHub Pages test site - the internal thewomens.loc
-    # deployment has no outbound internet and per the deployment spec must make
-    # no external network requests, so this is inert (and should stay out of)
-    # the intranet build.
+    # works on the public GitHub Pages test site - 
+    # NEEDS TO BE REMOVED FROM INTRANET BUILD
     tags$script(async = NA,
                 src = "https://www.googletagmanager.com/gtag/js?id=G-NWHGMZC742"),
     tags$script(HTML(
