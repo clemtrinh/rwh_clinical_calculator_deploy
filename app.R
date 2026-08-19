@@ -361,7 +361,20 @@ regimen_server <- function(id, weight, fluids, seed = SEED_ROWS) {
 ui <- page_fillable(
   padding = c(8, 12),
   theme = bs_theme(version = 5, primary = "#0b6e99"),
-  tags$head(tags$style(HTML("
+  tags$head(
+    # Google Analytics (gtag.js). Loads from googletagmanager.com, so it only
+    # works on the public GitHub Pages test site - the internal thewomens.loc
+    # deployment has no outbound internet and per the deployment spec must make
+    # no external network requests, so this is inert (and should stay out of)
+    # the intranet build.
+    tags$script(async = NA,
+                src = "https://www.googletagmanager.com/gtag/js?id=G-NWHGMZC742"),
+    tags$script(HTML(
+      "window.dataLayer = window.dataLayer || [];
+       function gtag(){dataLayer.push(arguments);}
+       gtag('js', new Date());
+       gtag('config', 'G-NWHGMZC742');")),
+    tags$style(HTML("
     /* compact colored header bar */
     .app-header { display:flex; align-items:center; justify-content:space-between;
       gap:1rem; padding:.45rem .9rem; background:#0b6e99; color:#fff;
