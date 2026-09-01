@@ -1,5 +1,3 @@
-# REMEMBER TO REMOVE GOOGLE ANALYTICS TAG BEFORE MIGRATION TO INTRANET
-
 # =============================================================================
 # NICU Fluid / Electrolyte / Nutrition calculator 
 #
@@ -85,6 +83,20 @@ ALL_MODE_LABELS <- c(ml_hr = "mL/hr", ml_kg_day = "mL/kg/day",
                      ml_2hrly = "mL Q2H", ml_3hrly = "mL Q3H",
                      ml_4hrly = "mL Q4H", ml_24hr = "mL/24 hr")
 
+# Units the notes summary ALWAYS reports for a fluid, regardless of the unit it
+# was charted in (keyed by fluid category). IVN/lipid get mL/hr, g/kg/day and
+# mL/kg/day; dextrose, saline and sodium-acetate infusions get mL/hr and
+# mL/kg/day. Special cases handled in format_orders: the medication flush gets
+# mL/24 hr + mL/kg/day; enteral feeds keep their charted unit and add mL/kg/day;
+# blood keeps its charted unit only.
+SUMMARY_UNITS <- list(
+  ivn      = c("ml_hr", "g_kg_day", "ml_kg_day"),
+  lipid    = c("ml_hr", "g_kg_day", "ml_kg_day"),
+  dextrose = c("ml_hr", "ml_kg_day"),
+  saline   = c("ml_hr", "ml_kg_day"),
+  infusion = c("ml_hr", "ml_kg_day")
+)
+
 # Round to `dp` then drop trailing zeros (and any dangling decimal point), e.g.
 # 4.0 -> "4", 10.80 -> "10.8", 193 -> "193". Keeps the summary free of "x.0".
 fmt_trim <- function(x, dp) {
@@ -99,15 +111,44 @@ num_str <- function(x) {
   fmt_trim(x, 2)
 }
 
-# Render a regimen's order rows as Markdown bullet lines for the summary
-format_orders <- function(orders) {
+# g/100mL of the macronutrient behind a g/kg/day figure, for the summary. IVN
+# uses the (editable) charted amino-acid %, lipid its fixed lipid %; everything
+# else has no characteristic macro (NA).
+summary_macro_density <- function(fid, ivn_aa = NA_real_) {
+  if (identical(fluid_category(fid), "ivn")) return(ivn_aa)
+  comp <- FLUIDS[FLUIDS$id == fid, ]
+  if (nrow(comp) == 0) return(NA_real_)
+  macro_g_100ml(comp[1, ])
+}
+
+# Render a regimen's order rows as Markdown bullet lines for the summary. Each
+# fluid is reported in the units that are standard for it (see SUMMARY_UNITS),
+# converting from whatever unit it was charted in; feeds keep their charted unit
+# and add mL/kg/day; anything else (blood) keeps only its charted unit.
+# `ivn_aa` is the regimen's editable IVN amino-acid % (for IVN g/kg/day).
+format_orders <- function(orders, weight_kg, ivn_aa = NA_real_) {
   if (is.null(orders) || nrow(orders) == 0) return("- (none)")
   rows <- orders[!is.na(orders$fluid_id) & orders$fluid_id != "", , drop = FALSE]
   if (nrow(rows) == 0) return("- (none)")
   lines <- vapply(seq_len(nrow(rows)), function(i) {
-    lab  <- FLUIDS$label[match(rows$fluid_id[i], FLUIDS$id)]
-    unit <- ALL_MODE_LABELS[[rows$mode[i]]] %||% rows$mode[i]
-    sprintf("- %s: %s %s", lab, num_str(rows$value[i]), unit)
+    fid  <- rows$fluid_id[i]
+    lab  <- FLUIDS$label[match(fid, FLUIDS$id)]
+    mode <- rows$mode[i]
+    cat  <- fluid_category(fid)
+    # The medication flush is charted in mL/24 hr; report it that way plus
+    # mL/kg/day (not mL/hr like the other salines).
+    modes <- if (identical(fid, FLUSH_ID)) c("ml_24hr", "ml_kg_day")
+             else SUMMARY_UNITS[[cat %||% ""]]
+    if (is.null(modes))
+      modes <- if (identical(cat, "enteral")) unique(c(mode, "ml_kg_day")) else mode
+    g100   <- summary_macro_density(fid, ivn_aa)
+    ml_day <- to_ml_day(rows$value[i], mode, weight_kg, 24, g100)
+    if (is.na(ml_day)) ml_day <- 0
+    parts <- vapply(modes, function(md) {
+      v <- from_ml_day(ml_day, md, weight_kg, g100)
+      sprintf("%s %s", num_str(v), ALL_MODE_LABELS[[md]] %||% md)
+    }, character(1))
+    sprintf("- %s: %s", lab, paste(parts, collapse = ", "))
   }, character(1))
   paste(lines, collapse = "\n")
 }
@@ -363,18 +404,7 @@ regimen_server <- function(id, weight, fluids, seed = SEED_ROWS) {
 ui <- page_fillable(
   padding = c(8, 12),
   theme = bs_theme(version = 5, primary = "#0b6e99"),
-  tags$head(
-    # Google Analytics (gtag.js). Loads from googletagmanager.com, so it only
-    # works on the public GitHub Pages test site - 
-    # NEEDS TO BE REMOVED FROM INTRANET BUILD
-    tags$script(async = NA,
-                src = "https://www.googletagmanager.com/gtag/js?id=G-NWHGMZC742"),
-    tags$script(HTML(
-      "window.dataLayer = window.dataLayer || [];
-       function gtag(){dataLayer.push(arguments);}
-       gtag('js', new Date());
-       gtag('config', 'G-NWHGMZC742');")),
-    tags$style(HTML("
+  tags$head(tags$style(HTML("
     /* compact colored header bar */
     .app-header { display:flex; align-items:center; justify-content:space-between;
       gap:1rem; padding:.45rem .9rem; background:#0b6e99; color:#fff;
@@ -789,8 +819,8 @@ server <- function(input, output, session) {
 
     parts <- c(
       hdr, "",
-      "Current regimen:",  format_orders(cur$orders()),  "",
-      "Proposed regimen:", format_orders(prop$orders()), "",
+      "Current regimen:",  format_orders(cur$orders(),  w, cur$ivn()$aa),  "",
+      "Proposed regimen:", format_orders(prop$orders(), w, prop$ivn()$aa), "",
       "Outputs (Current -> Proposed):",
       out_lines,
       balance_lines,
