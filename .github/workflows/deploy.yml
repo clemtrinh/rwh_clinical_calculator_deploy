@@ -44,6 +44,9 @@ jobs:
       - name: Build shinylive site
         run: Rscript build_site.R
 
+      - name: Add analytics tag
+        run: Rscript inject_analytics.R site
+        
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
